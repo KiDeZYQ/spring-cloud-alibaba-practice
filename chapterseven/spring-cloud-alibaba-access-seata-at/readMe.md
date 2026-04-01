@@ -6,46 +6,46 @@
 
 **先看它是怎么实现 AT 模式的**
 
-事务入口在 [OrderManager.java](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L51)：
+事务入口在 [OrderManager.java](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L51)：
 
-- [OrderManager.java#L51](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L51) `@GlobalTransactional(name = "buy-good", rollbackFor = Exception.class)`
-- [OrderManager.java#L52](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L52) 开始 `buy(...)`
-- [OrderManager.java#L55](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L55) 本地插入订单
-- [OrderManager.java#L56](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L56) 调账户服务扣款
-- [OrderManager.java#L57](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L57) 调库存服务扣库存
-- [OrderManager.java#L59](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L59) 成功后更新订单状态
+- [OrderManager.java#L51](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L51) `@GlobalTransactional(name = "buy-good", rollbackFor = Exception.class)`
+- [OrderManager.java#L52](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L52) 开始 `buy(...)`
+- [OrderManager.java#L55](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L55) 本地插入订单
+- [OrderManager.java#L56](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L56) 调账户服务扣款
+- [OrderManager.java#L57](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L57) 调库存服务扣库存
+- [OrderManager.java#L59](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L59) 成功后更新订单状态
 
-Dubbo 远程引用也很明确，在 [OrderManager.java#L45](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L45) 和 [OrderManager.java#L48](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L48)：
+Dubbo 远程引用也很明确，在 [OrderManager.java#L45](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L45) 和 [OrderManager.java#L48](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L48)：
 
 - `AtAccountService`
 - `AtStorageService`
 
 对应提供者分别是：
 
-- [AtAccountServiceImpl.java#L9](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-account-service/src/main/java/com/alibaba/cloud/youxia/service/impl/AtAccountServiceImpl.java#L9)
-- [AtStorageServiceImpl.java#L9](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-storage-service/src/main/java/com/alibaba/cloud/youxia/service/impl/AtStorageServiceImpl.java#L9)
+- [AtAccountServiceImpl.java#L9](/at-account-service/src/main/java/com/alibaba/cloud/youxia/service/impl/AtAccountServiceImpl.java#L9)
+- [AtStorageServiceImpl.java#L9](/at-storage-service/src/main/java/com/alibaba/cloud/youxia/service/impl/AtStorageServiceImpl.java#L9)
 
 实际 SQL 是：
 
-- 订单插入 [OrderMapper.xml#L18](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/resources/mapper/OrderMapper.xml#L18)
-- 订单状态更新 [OrderMapper.xml#L23](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/resources/mapper/OrderMapper.xml#L23)
-- 账户扣款 [AccountMapper.xml#L5](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-account-service/src/main/resources/mapper/AccountMapper.xml#L5)
-- 库存扣减 [StorageMapper.xml#L5](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-storage-service/src/main/resources/mapper/StorageMapper.xml#L5)
+- 订单插入 [OrderMapper.xml#L18](/at-trade-service/src/main/resources/mapper/OrderMapper.xml#L18)
+- 订单状态更新 [OrderMapper.xml#L23](/at-trade-service/src/main/resources/mapper/OrderMapper.xml#L23)
+- 账户扣款 [AccountMapper.xml#L5](/at-account-service/src/main/resources/mapper/AccountMapper.xml#L5)
+- 库存扣减 [StorageMapper.xml#L5](/at-storage-service/src/main/resources/mapper/StorageMapper.xml#L5)
 
 **AT 模式最关键的接入点，是数据源代理**
 
-三个服务都有同样的配置类，比如 [DataSourceProxyConfig.java](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/config/DataSourceProxyConfig.java)：
+三个服务都有同样的配置类，比如 [DataSourceProxyConfig.java](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/config/DataSourceProxyConfig.java)：
 
-- [DataSourceProxyConfig.java#L31](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/config/DataSourceProxyConfig.java#L31) 先创建原始 `DruidDataSource`
-- [DataSourceProxyConfig.java#L37](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/config/DataSourceProxyConfig.java#L37) 再包装成 `DataSourceProxy`
-- [DataSourceProxyConfig.java#L43](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/config/DataSourceProxyConfig.java#L43) MyBatis `SqlSessionFactory` 绑定的是代理后的数据源
-- [DataSourceProxyConfig.java#L45](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/config/DataSourceProxyConfig.java#L45) `sqlSessionFactoryBean.setDataSource(dataSourceProxy)`
+- [DataSourceProxyConfig.java#L31](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/config/DataSourceProxyConfig.java#L31) 先创建原始 `DruidDataSource`
+- [DataSourceProxyConfig.java#L37](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/config/DataSourceProxyConfig.java#L37) 再包装成 `DataSourceProxy`
+- [DataSourceProxyConfig.java#L43](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/config/DataSourceProxyConfig.java#L43) MyBatis `SqlSessionFactory` 绑定的是代理后的数据源
+- [DataSourceProxyConfig.java#L45](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/config/DataSourceProxyConfig.java#L45) `sqlSessionFactoryBean.setDataSource(dataSourceProxy)`
 
 同时配置里关闭了 Seata 自动代理，改为手工代理：
 
-- [bootstrap.yaml#L65](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/resources/bootstrap.yaml#L65)
-- [at-account bootstrap.yaml#L59](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-account-service/src/main/resources/bootstrap.yaml#L59)
-- [at-storage bootstrap.yaml#L65](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-storage-service/src/main/resources/bootstrap.yaml#L65)
+- [bootstrap.yaml#L65](/at-trade-service/src/main/resources/bootstrap.yaml#L65)
+- [at-account bootstrap.yaml#L59](/at-account-service/src/main/resources/bootstrap.yaml#L59)
+- [at-storage bootstrap.yaml#L65](/at-storage-service/src/main/resources/bootstrap.yaml#L65)
 
 也就是：
 
@@ -63,9 +63,9 @@ Dubbo 远程引用也很明确，在 [OrderManager.java#L45](/D:/project/java/sp
 
 例如 trade 服务：
 
-- [bootstrap.yaml#L53](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/resources/bootstrap.yaml#L53) `seata.registry.type: nacos`
-- [bootstrap.yaml#L63](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/resources/bootstrap.yaml#L63) `tx-service-group`
-- [bootstrap.yaml#L66](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/resources/bootstrap.yaml#L66) `application-id`
+- [bootstrap.yaml#L53](/at-trade-service/src/main/resources/bootstrap.yaml#L53) `seata.registry.type: nacos`
+- [bootstrap.yaml#L63](/at-trade-service/src/main/resources/bootstrap.yaml#L63) `tx-service-group`
+- [bootstrap.yaml#L66](/at-trade-service/src/main/resources/bootstrap.yaml#L66) `application-id`
 
 三个组分别是：
 
@@ -82,7 +82,7 @@ Dubbo 远程引用也很明确，在 [OrderManager.java#L45](/D:/project/java/sp
 
 **这个项目里的完整执行链路**
 
-用户请求从 [TradeController.java#L19](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/controller/TradeController.java#L19) 进入 `/order/buy`，然后：
+用户请求从 [TradeController.java#L19](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/controller/TradeController.java#L19) 进入 `/order/buy`，然后：
 
 1. `trade` 服务执行 `buy()`，`@GlobalTransactional` 先向 TC 申请一个全局事务 XID。
 2. Seata 把这个 XID 绑定到当前线程上下文。
@@ -134,12 +134,12 @@ AT 的本质不是“业务代码补偿”，而是“代理数据源 + undo log
 
 **这个项目里和 AT 原理一一对应的代码点**
 
-- TM：发起全局事务的是 [OrderManager.java#L51](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L51)
+- TM：发起全局事务的是 [OrderManager.java#L51](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L51)
 - RM：三个服务里凡是走 `DataSourceProxy` 的数据访问，都是 RM 参与者
 - TC：不是项目代码的一部分，而是配置里的 `seata-server`
-    - [bootstrap.yaml#L6](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/resources/bootstrap.yaml#L6)
+    - [bootstrap.yaml#L6](/at-trade-service/src/main/resources/bootstrap.yaml#L6)
 - 分支事务注册依赖代理数据源：
-    - [DataSourceProxyConfig.java#L38](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/config/DataSourceProxyConfig.java#L38)
+    - [DataSourceProxyConfig.java#L38](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/config/DataSourceProxyConfig.java#L38)
 - `undo_log` 表是外部前置条件，不在这个模块里建表，但仓库 SQL 里有：
     - [spring_cloud_alibaba_practice.sql#L346](/D:/project/java/spring-cloud-alibaba-practice-master/spring_cloud_alibaba_practice.sql#L346)
 
@@ -147,15 +147,15 @@ AT 的本质不是“业务代码补偿”，而是“代理数据源 + undo log
 
 第一，这个示例里三个服务都连的是同一个库 `seata_server`：
 
-- trade: [bootstrap.yaml#L37](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/resources/bootstrap.yaml#L37)
-- account: [at-account bootstrap.yaml#L37](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-account-service/src/main/resources/bootstrap.yaml#L37)
-- storage: [at-storage bootstrap.yaml#L37](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-storage-service/src/main/resources/bootstrap.yaml#L37)
+- trade: [bootstrap.yaml#L37](/at-trade-service/src/main/resources/bootstrap.yaml#L37)
+- account: [at-account bootstrap.yaml#L37](/at-account-service/src/main/resources/bootstrap.yaml#L37)
+- storage: [at-storage bootstrap.yaml#L37](/at-storage-service/src/main/resources/bootstrap.yaml#L37)
 
 这更像教学 demo。真实微服务里通常是不同服务各自独立库，每个业务库都需要自己的 `undo_log` 表。
 
 第二，这个实现“只有抛异常才会触发全局回滚”，`false` 不会。
 
-因为 [OrderManager.java#L51](/D:/project/java/spring-cloud-alibaba-practice-master/chapterseven/spring-cloud-alibaba-access-seata-at/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L51) 配的是 `rollbackFor = Exception.class`，但 `buy()` 里如果账户扣减失败、库存扣减失败，只是返回 `false`，没有抛异常。那结果可能是：
+因为 [OrderManager.java#L51](/at-trade-service/src/main/java/com/alibaba/cloud/youxia/manager/OrderManager.java#L51) 配的是 `rollbackFor = Exception.class`，但 `buy()` 里如果账户扣减失败、库存扣减失败，只是返回 `false`，没有抛异常。那结果可能是：
 
 - 订单已插入
 - 账户或库存某一步失败
@@ -208,3 +208,54 @@ sequenceDiagram
     end
 
 ```
+
+
+
+**为什么说AT只适合基于本地SQL的场景呢？**
+
+
+意思是：AT 模式只能“自动接管并回滚数据库里的那种本地 SQL 事务”，它看得见、也只管得了这些操作。
+
+比如这个项目里这几类就适合 AT：
+
+- [OrderMapper.xml](/at-trade-service/src/main/resources/mapper/OrderMapper.xml#L18) `insert/update`
+- [AccountMapper.xml](/at-account-service/src/main/resources/mapper/AccountMapper.xml#L5) 扣余额 SQL
+- [StorageMapper.xml](/at-storage-service/src/main/resources/mapper/StorageMapper.xml#L5) 扣库存 SQL
+
+因为 Seata AT 的底层是：
+
+- 代理你的 `DataSource`
+- 拦截执行的 SQL
+- 记录前镜像、后镜像
+- 写 `undo_log`
+- 出错时再反向生成 SQL 回滚
+
+所以它要求操作必须满足：
+
+- 有标准关系型数据库事务
+- 通过 JDBC/DataSource 执行
+- Seata 能拦截到真实 SQL
+- 数据改动能用 before image / after image 恢复
+
+不适合 AT 的典型场景有：
+
+- 调第三方支付接口
+- 发 MQ 消息
+- 调 Redis 扣库存
+- 写 Elasticsearch
+- 调文件存储、短信、邮件接口
+- 自定义 RPC 里做了外部副作用，但没有本地数据库事务承接
+
+原因很简单：这些操作没有“本地 SQL + undo_log”这套基础，Seata AT 没法自动帮你还原。
+
+你可以把它理解成：
+
+- AT 擅长“数据库里改了哪些行，我帮你记住，失败再改回去”
+- AT 不擅长“你给微信支付发了请求、你发了一条 MQ、你改了 Redis key，我替你自动撤销”
+
+所以如果一个业务流程里既有数据库 SQL，又有外部副作用，常见做法是：
+
+- 数据库部分用 AT
+- 外部操作用消息最终一致性、TCC、补偿任务、幂等设计等方案
+
+如果你愿意，我可以继续给你举几个“哪些场景适合 AT，哪些应该改用 TCC/Saga”的具体例子。
